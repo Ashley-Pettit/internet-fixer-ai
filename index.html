@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internet Fixer AI</title>
+<meta name="description" content="A free Windows app that finds out why your internet keeps dropping out: your PC, your Wi-Fi, your modem or your internet provider.">
+<meta property="og:title" content="Internet Fixer AI">
+<meta property="og:description" content="Find out why your internet keeps dropping out, and get a facts-only report for your internet provider.">
+<link rel="icon" href="favicon.ico">
+<style>
+  :root{
+    --bg:#f2f4f7; --card:#ffffff; --ink:#19212a; --muted:#64707d; --border:#dee3e9;
+    --head:#13202e; --head-hi:#253649; --head-tx:#9eadbe;
+    --accent:#007a70; --accent-hi:#00645c; --accent-soft:#e4f3f1;
+    --ok:#1e8449; --line:#ca5c00; --local:#c0392b; --modem:#2980b9; --net:#8e44ad;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0e1620; --card:#16212d; --ink:#e6ebf0; --muted:#98a6b5; --border:#263544; --accent-soft:#0f2e2b; }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  a{color:var(--accent)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+  /* header band, same dark navy as the app's title bar */
+  header{background:var(--head);color:#fff}
+  .nav{display:flex;align-items:center;gap:12px;padding:16px 0}
+  .logo{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center;flex:none}
+  .nav b{font-size:17px;font-weight:600}
+  .nav .sp{flex:1}
+  .nav a{color:var(--head-tx);text-decoration:none;font-size:14px}
+  .nav a:hover{color:#fff}
+
+  .hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding:36px 0 56px}
+  .hero h1{font-size:clamp(30px,4.6vw,46px);line-height:1.12;margin:0 0 14px;font-weight:650;letter-spacing:-.01em}
+  .hero p.lead{color:var(--head-tx);font-size:18px;margin:0 0 26px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;
+       padding:14px 22px;border-radius:12px;font-size:16px;transition:background .15s}
+  .btn:hover{background:var(--accent-hi)}
+  .btn:focus-visible,.ghost:focus-visible{outline:3px solid #7fd6cc;outline-offset:2px}
+  .ghost{color:#fff;text-decoration:none;padding:13px 18px;border:1px solid #4e6075;border-radius:12px;font-size:15px}
+  .ghost:hover{background:var(--head-hi)}
+  .fine{color:var(--head-tx);font-size:13.5px;margin-top:14px}
+
+  /* a small picture of the app, built in HTML so it stays sharp */
+  .mock{background:#f2f4f7;border-radius:12px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35);color:#19212a}
+  .mock .bar{background:#1a2938;display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #253649}
+  .mock .bar .logo{width:26px;height:26px;border-radius:7px}
+  .mock .bar .t{color:#fff;font-weight:600;font-size:14px}
+  .mock .bar .s{color:var(--head-tx);font-size:11px}
+  .mock .bar .pill{margin-left:auto;border:1px solid #4e6075;color:#fff;font-size:11px;padding:5px 10px;border-radius:8px}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
+  .tile{background:#fff;border:1px solid #dee3e9;border-radius:10px;padding:10px}
+  .tile small{display:block;color:#64707d;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}
+  .tile b{font-size:18px}
+  .tile .g{color:#1e8449}
+  .chart{margin:0 12px 12px;background:#fff;border:1px solid #dee3e9;border-radius:10px;padding:10px}
+  .chart svg{display:block;width:100%;height:92px}
+  .verdict{margin:0 12px 12px;background:#e4f3f1;border-radius:10px;padding:10px 12px;font-size:12.5px}
+  .verdict b{color:#007a70}
+
+  main section{padding:56px 0}
+  h2{font-size:28px;margin:0 0 8px;font-weight:650}
+  .sub{color:var(--muted);margin:0 0 28px;max-width:40em}
+
+  .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:s}
+  .steps li{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;counter-increment:s}
+  .steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;margin-bottom:10px}
+  .steps h3{margin:0 0 6px;font-size:16px}
+  .steps p{margin:0;color:var(--muted);font-size:14.5px}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .feat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+  .feat h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:9px}
+  .feat h3 i{width:10px;height:10px;border-radius:3px;flex:none}
+  .feat p{margin:0;color:var(--muted);font-size:14.5px}
+
+  .who{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+  .who div{background:var(--card);border:1px solid var(--border);border-left:4px solid;border-radius:10px;padding:12px 14px;font-size:14.5px}
+  .who b{display:block}
+  .who span{color:var(--muted);font-size:13.5px}
+
+  .note{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px}
+  .note ul{margin:8px 0 0;padding-left:20px;color:var(--muted)}
+  .note li{margin:4px 0}
+  .note li b{color:var(--ink);font-weight:600}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+  .end{background:var(--head);color:#fff;border-radius:18px;padding:34px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+  .end h2{margin:0}
+  .end p{margin:6px 0 0;color:var(--head-tx)}
+
+  footer{padding:26px 0 40px;color:var(--muted);font-size:13.5px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+  footer .sp{flex:1}
+  #ver{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--muted);text-decoration:none}
+
+  @media (max-width:880px){
+    .hero{grid-template-columns:1fr;gap:28px;padding-top:20px}
+    .steps{grid-template-columns:1fr 1fr}
+    .grid{grid-template-columns:1fr 1fr}
+    .who{grid-template-columns:1fr 1fr}
+    .two{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .wrap{padding:0 16px}
+    .steps,.grid{grid-template-columns:1fr}
+    .nav a.hide-s{display:none}
+    .tiles{grid-template-columns:1fr 1fr 1fr}
+    .tile b{font-size:15px}
+    .end{padding:24px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav class="nav" aria-label="Main">
+      <span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg></span>
+      <b>Internet Fixer AI</b>
+      <span class="sp"></span>
+      <a class="hide-s" href="#how">How it works</a>
+      <a class="hide-s" href="#privacy">Privacy</a>
+      <a href="https://github.com/Ashley-Pettit/internet-fixer-ai">GitHub</a>
+    </nav>
+
+    <div class="hero">
+      <div>
+        <h1>Find out why your internet keeps dropping out.</h1>
+        <p class="lead">A free Windows app that watches your connection and tells you whether the problem is your PC, your Wi-Fi, your modem or your internet provider. Then it helps you fix it.</p>
+        <div class="cta">
+          <a class="btn" href="Internet-Fixer-AI.bat" download="Internet Fixer AI.bat">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>
+            Download for Windows
+          </a>
+          <a class="ghost" href="#how">How it works</a>
+        </div>
+        <p class="fine">Windows 10 and 11 &middot; one small file (about 160 KB) &middot; free &middot; nothing is sent anywhere</p>
+      </div>
+
+      <div class="mock" role="img" aria-label="A picture of the Internet Fixer AI window, showing the router and internet both online and a diagnosis.">
+        <div class="bar">
+          <span class="logo" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg></span>
+          <div><div class="t">Internet Fixer AI</div><div class="s">Router 192.168.1.1 &nbsp;|&nbsp; Internet 8.8.8.8 / 1.1.1.1</div></div>
+          <span class="pill">I just had a dropout</span>
+        </div>
+        <div class="tiles">
+          <div class="tile"><small>Router</small><b class="g">2 ms</b></div>
+          <div class="tile"><small>Internet</small><b class="g">14 ms</b></div>
+          <div class="tile"><small>Dropouts</small><b>3</b></div>
+        </div>
+        <div class="chart">
+          <svg viewBox="0 0 300 92" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="182" y="0" width="10" height="92" fill="#c0392b" opacity=".18"/>
+            <polyline fill="none" stroke="#2980b9" stroke-width="2" points="0,78 20,77 40,79 60,78 80,77 100,79 120,78 140,77 160,78 180,79 182,92 192,92 194,78 214,77 234,79 254,78 274,77 300,78"/>
+            <polyline fill="none" stroke="#8e44ad" stroke-width="2" points="0,52 20,48 40,55 60,50 80,44 100,53 120,49 140,57 160,47 180,52 182,92 192,92 194,50 214,46 234,54 254,49 274,51 300,47"/>
+          </svg>
+        </div>
+        <div class="verdict"><b>Likely cause: this PC's network link.</b> Your router and internet stayed up. Try the cable and the adapter settings first.</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="sub">Leave it running while the dropouts usually happen. It checks your router and the internet once a second and keeps a log, so you have proof rather than a hunch.</p>
+      <ol class="steps">
+        <li><h3>Download and open</h3><p>Double-click the file. It sets itself up and adds a desktop and Start menu shortcut.</p></li>
+        <li><h3>Leave it running</h3><p>Minimise it. A tray icon near the clock tells you when the internet drops and comes back.</p></li>
+        <li><h3>Mark a dropout</h3><p>Press "I just had a dropout" when you notice one, so it's logged even if it was short.</p></li>
+        <li><h3>Read the diagnosis</h3><p>See who's at fault and what to try, or save a report to send your internet provider.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <h2>It tells you who's at fault</h2>
+      <p class="sub">Every dropout is sorted into the part of the chain that failed, so you know who to call.</p>
+      <div class="who">
+        <div style="border-left-color:var(--local)"><b>Your PC</b><span>Cable, network adapter or driver</span></div>
+        <div style="border-left-color:var(--modem)"><b>Your Wi-Fi or modem</b><span>Signal, access point or router</span></div>
+        <div style="border-left-color:var(--line)"><b>The line</b><span>Between your modem and the provider</span></div>
+        <div style="border-left-color:var(--net)"><b>Your provider</b><span>The internet itself went down</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <h2>What it does</h2>
+      <p class="sub">Simple to use, with the detail there when you need it.</p>
+      <div class="grid">
+        <div class="feat"><h3><i style="background:var(--accent)"></i>Try to fix my internet for me</h3><p>Turns off adapter power saving, clears the DNS cache, checks Windows Update for a newer network driver and restarts the adapter.</p></div>
+        <div class="feat"><h3><i style="background:var(--modem)"></i>Report for your provider</h3><p>Saves a formal, facts-only Word report with every dropout, your modem and your connection type. Nothing to fill in.</p></div>
+        <div class="feat"><h3><i style="background:var(--net)"></i>Driver help</h3><p>Finds your network adapter and opens the right driver download page for it.</p></div>
+        <div class="feat"><h3><i style="background:var(--ok)"></i>Finds your modem</h3><p>Picks up your modem's make and model automatically, or you can set it yourself.</p></div>
+        <div class="feat"><h3><i style="background:var(--line)"></i>Wi-Fi and VPN aware</h3><p>Notices weak Wi-Fi signal, access point changes, VPNs and power saving, and follows you if you switch networks.</p></div>
+        <div class="feat"><h3><i style="background:var(--local)"></i>Works when pings are blocked</h3><p>If your network blocks pings, it checks the internet with a normal web connection instead.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy" style="padding-top:0">
+    <div class="wrap two">
+      <div class="note">
+        <h2 style="font-size:22px">Private by design</h2>
+        <ul>
+          <li><b>Nothing is sent anywhere.</b> All checks and logs stay on your PC.</li>
+          <li>Logs are saved in <b>Documents\Internet Fixer AI</b>.</li>
+          <li>No account, no sign-up, no ads.</li>
+          <li>The full source is on <a href="https://github.com/Ashley-Pettit/internet-fixer-ai">GitHub</a> to read.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h2 style="font-size:22px">Good to know</h2>
+        <ul>
+          <li>If Windows shows <b>"Windows protected your PC"</b>, click <b>More info</b>, then <b>Run anyway</b>.</li>
+          <li>The fix button needs admin rights, so on a work laptop IT may need to do that part.</li>
+          <li>Some work PCs block PowerShell apps. It will tell you if yours does.</li>
+          <li>To remove it, delete the shortcuts and the <b>%LOCALAPPDATA%\Internet Fixer AI</b> folder.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="end">
+        <div><h2>Get to the bottom of it.</h2><p>Free for Windows 10 and 11.</p></div>
+        <a class="btn" href="Internet-Fixer-AI.bat" download="Internet Fixer AI.bat">Download for Windows</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Internet Fixer AI &middot; made by Ashley Pettit</span>
+    <span class="sp"></span>
+    <a href="https://github.com/Ashley-Pettit/internet-fixer-ai">Source on GitHub</a>
+    <a id="ver" href="https://github.com/Ashley-Pettit/internet-fixer-ai/commits/main" title="Version (latest change)">version</a>
+  </div>
+</footer>
+
+<script>
+  // Show the short id of the latest change, so it's easy to check you're on the newest version
+  (function () {
+    var el = document.getElementById('ver');
+    fetch('https://api.github.com/repos/Ashley-Pettit/internet-fixer-ai/commits/main', { headers: { Accept: 'application/vnd.github+json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.sha) { el.textContent = 'v ' + j.sha.slice(0, 7); el.href = j.html_url; } })
+      .catch(function () {});
+  })();
+</script>
+</body>
+</html>
